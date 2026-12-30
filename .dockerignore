@@ -1,0 +1,8 @@
+.git
+.github
+e2e
+benchmark
+doc
+*.md
+s5cmd
+s5cmd.exe

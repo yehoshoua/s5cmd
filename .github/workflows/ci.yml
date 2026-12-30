@@ -11,9 +11,7 @@ jobs:
     strategy:
       matrix:
         go-version:
-          - 1.22.x
-          - 1.21.x
-          - 1.20.x
+          - 1.26.x
         os:
           - macos
           - ubuntu
@@ -22,8 +20,8 @@ jobs:
     name: build (${{ matrix.os }}/go-${{ matrix.go-version }})
     runs-on: ${{ matrix.os }}-latest
     steps:
-    - uses: actions/checkout@v2
-    - uses: actions/setup-go@v2
+    - uses: actions/checkout@v4
+    - uses: actions/setup-go@v5
       with:
         go-version: ${{ matrix.go-version }}
 
@@ -33,9 +31,7 @@ jobs:
     strategy:
       matrix:
         go-version:
-          - 1.22.x
-          - 1.21.x
-          - 1.20.x
+          - 1.26.x
         os:
           - macos
           - ubuntu
@@ -57,8 +53,8 @@ jobs:
           MINIO_ROOT_USER: minioadmin
           MINIO_ROOT_PASSWORD: minioadmin
     steps:
-    - uses: actions/checkout@v2
-    - uses: actions/setup-go@v2
+    - uses: actions/checkout@v4
+    - uses: actions/setup-go@v5
       with:
         go-version: ${{ matrix.go-version }}
 
@@ -69,18 +65,16 @@ jobs:
     strategy:
       matrix:
         go-version:
-          - 1.22.x
-          - 1.21.x
-          - 1.20.x
+          - 1.26.x
         os:
           - ubuntu
 
     runs-on: ${{ matrix.os }}-latest
     steps:
-    - uses: actions/checkout@v2
-    - uses: actions/setup-go@v2
+    - uses: actions/checkout@v4
+    - uses: actions/setup-go@v5
       with:
         go-version: ${{ matrix.go-version }}
 
-    - run: make bootstrap
-    - run: make check
+    - run: go vet -mod=vendor ./...
+    - run: test -z "$(gofmt -l . | grep -v '^vendor/')"

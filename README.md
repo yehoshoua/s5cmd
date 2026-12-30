@@ -2,6 +2,34 @@
 
 ![](./doc/s5cmd_header.jpg)
 
+> ### This fork
+>
+> Fork of [peak/s5cmd](https://github.com/peak/s5cmd) kept buildable on current
+> toolchains (Ubuntu 26.04 LTS ships Go 1.26). Changes on top of upstream
+> `master`:
+>
+> - `go.mod`: language version `1.20` -> `1.26.0`.
+> - `e2e`: constant format strings for the `equals`/`contains`/`json` helpers.
+>   Go 1.24+ runs `vet`'s printf check as part of `go test`, which rejected the
+>   13 call sites that passed a variable with no format arguments.
+> - `command/sync.go`: sort channels declared receive-only (`<-chan`), the fix
+>   from upstream PR #864; required as soon as `lanrat/extsort` is upgraded.
+> - CI and release workflows moved to Go 1.26.
+> - `Dockerfile` replaced by a toolbox image: `aria2`, `s5cmd`, `lbzip2` and
+>   `awscli` on `ubuntu:26.04`.
+>
+> ```sh
+> docker build -t s3-toolbox .
+> docker run --rm -it s3-toolbox
+> ```
+>
+> Known gap: `make bootstrap` / `make check` still fail on Go >= 1.23 because the
+> pinned dev tools pull `golang.org/x/tools` v0.21, which no longer compiles
+> (`tokeninternal.go: invalid array length`). `go build`, `go vet` and
+> `go test ./...` are clean. Fixing the dev tooling means bumping
+> `honnef.co/go/tools`, `mvdan.cc/unparam` and `golang.org/x/tools`, which is a
+> separate change (upstream tracks it in #887 / #878).
+
 
 ## Overview
 `s5cmd` is a very fast S3 and local filesystem execution tool. It comes with support
