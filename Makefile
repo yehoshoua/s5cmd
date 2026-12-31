@@ -23,6 +23,14 @@ endif
 build:
 	@go build ${GCFLAGS} ${LDFLAGS} -mod=vendor .
 
+.PHONY: validate-public-s3
+validate-public-s3: build ## Anonymous read checks against s3://noaa-ghcn-pds (Open Data)
+	@./scripts/validate-public-s3.sh
+
+.PHONY: validate-public-s3-image
+validate-public-s3-image: ## Same public-S3 checks against the s5cmd inside s3-toolbox
+	@S5CMD_IMAGE=$${S5CMD_IMAGE:-s3-toolbox} ./scripts/validate-public-s3.sh
+
 .PHONY: test
 test: $(TEST_TYPE)
 

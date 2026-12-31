@@ -15,8 +15,24 @@
 > - `command/sync.go`: sort channels declared receive-only (`<-chan`), the fix
 >   from upstream PR #864; required as soon as `lanrat/extsort` is upgraded.
 > - CI and release workflows moved to Go 1.26.
-> - `Dockerfile` replaced by a toolbox image: `aria2`, `s5cmd`, `lbzip2` and
->   `awscli` on `ubuntu:26.04`.
+> - `Dockerfile` is a toolbox image: static `s5cmd`, `aria2` and `bzip2` on
+>   `alpine:3.25` (not Ubuntu; Alpine has no `lbzip2` package). No `aws-cli`
+>   and no Python. `s5cmd` is on `PATH`. Rebuild and rescan with Trivy after
+>   dependency bumps.
+> - **AWS SDK**: runtime S3 client migrated to **aws-sdk-go-v2** (`storage/s3.go`);
+>   v1 remains only as a **test dependency** via `gofakes3` until e2e/helpers are
+>   ported. Re-vendor after `go mod tidy` / `go mod vendor`.
+>
+> **Validate against real public S3** (no credentials; needs network):
+>
+> ```sh
+> make validate-public-s3
+> make validate-public-s3-image   # same checks against s5cmd inside s3-toolbox
+> # or: S5CMD_IMAGE=s3-toolbox ./scripts/validate-public-s3.sh
+> ```
+>
+> Uses [NOAA GHCN Daily](https://registry.opendata.aws/noaa-ghcn/) (`s3://noaa-ghcn-pds/`)
+> with `--no-sign-request` and checks `version`, `ls`, `head`, `cat`, `du`, `cp`, and dry-run `cp`.
 >
 > ```sh
 > docker build -t s3-toolbox .
@@ -25,8 +41,9 @@
 >
 > Known gap: `make bootstrap` / `make check` still fail on Go >= 1.23 because the
 > pinned dev tools pull `golang.org/x/tools` v0.21, which no longer compiles
-> (`tokeninternal.go: invalid array length`). `go build`, `go vet` and
-> `go test ./...` are clean. Fixing the dev tooling means bumping
+> (`tokeninternal.go: invalid array length`). `go build` is clean. `go test`
+> for `storage` and `e2e` still imports aws-sdk-go v1 and does not compile
+> until those tests are ported. Fixing the dev tooling means bumping
 > `honnef.co/go/tools`, `mvdan.cc/unparam` and `golang.org/x/tools`, which is a
 > separate change (upstream tracks it in #887 / #878).
 
